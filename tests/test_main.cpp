@@ -235,8 +235,25 @@ static void testBench() {
     std::printf("bench: 5 s of audio at 2x oversampling rendered in %.3f s (%.1f%% of one core)\n", secs, secs / 5.0 * 100.0);
 }
 
+static void testBundledScales() {
+#ifdef WP_SCALES_DIR
+    for (const char* f : { "12-tet.scl", "just-pentatonic.scl", "19-edo.scl", "bohlen-pierce.scl" }) {
+        std::string path = std::string(WP_SCALES_DIR) + "/" + f;
+        FILE* fp = std::fopen(path.c_str(), "rb");
+        CHECK(fp != nullptr, "missing %s", path.c_str());
+        if (!fp) continue;
+        std::string txt; char buf[4096]; size_t n;
+        while ((n = std::fread(buf, 1, sizeof buf, fp)) > 0) txt.append(buf, n);
+        std::fclose(fp);
+        Scale s; std::string err;
+        CHECK(parseScala(txt, s, err), "%s: %s", f, err.c_str());
+    }
+#endif
+}
+
 int main() {
     testScala();
+    testBundledScales();
     testOscPitch();
     testSlope();
     testDivider();

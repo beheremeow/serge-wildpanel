@@ -9,6 +9,7 @@ endif()
 
 option(WP_BUILD_PLUGIN "Build the JUCE plugin" ON)
 option(WP_BUILD_TESTS "Build DSP core tests" ON)
+option(WP_COPY_PLUGIN "Copy the built plugin into the system plugin folders" OFF)
 
 # ---- JUCE-free DSP core
 add_library(wp_core STATIC
@@ -25,6 +26,7 @@ if(WP_BUILD_TESTS)
   enable_testing()
   add_executable(wp_tests tests/test_main.cpp)
   target_link_libraries(wp_tests PRIVATE wp_core)
+  target_compile_definitions(wp_tests PRIVATE WP_SCALES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/scales")
   add_test(NAME wp_tests COMMAND wp_tests)
 endif()
 
@@ -38,4 +40,9 @@ if(WP_BUILD_PLUGIN)
     GIT_SHALLOW ON)
   FetchContent_MakeAvailable(JUCE)
   add_subdirectory(plugin)
+endif()
+
+option(WP_BUILD_HOSTTEST "Build the headless VST3 host test" OFF)
+if(WP_BUILD_PLUGIN AND WP_BUILD_HOSTTEST)
+  add_subdirectory(tools/hosttest)
 endif()
